@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Reika.Protocols/Reika.Protocols.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="dotnet-tests/Reika.Protocols.Tests/Reika.Protocols.Tests.csproj" />
+  </Folder>
+</Solution>

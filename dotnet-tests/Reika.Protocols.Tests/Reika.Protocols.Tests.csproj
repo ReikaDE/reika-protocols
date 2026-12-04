@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Reika.Protocols.Tests</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <!-- Tests do not ship. -->
+    <IsAotCompatible>false</IsAotCompatible>
+    <IsTrimmable>false</IsTrimmable>
+    <EnableTrimAnalyzer>false</EnableTrimAnalyzer>
+    <EnableAotAnalyzer>false</EnableAotAnalyzer>
+    <!-- Generated bindings carry no documentation comments, and pass the
+         strings they read as possibly null (CS8604), which the protocols
+         here never allow. The project holds little else. -->
+    <NoWarn>$(NoWarn);CS1591;CS8604</NoWarn>
+    <!-- Generated bindings marshal by pointer. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="NWayland" />
+    <PackageReference Include="NWayland.Generator" PrivateAssets="all" />
+    <!-- Generated bindings expect it in scope, as Avalonia.Wayland has it. -->
+    <Using Include="NWayland" />
+    <Using Include="Xunit" />
+    <!-- The test protocol, generated as Reika.Protocols generates real ones. -->
+    <AdditionalFiles Include="../../tests/protocols/*.xml" NWaylandNamespace="Reika.Protocols.Tests.Generated" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Reika.Protocols/Reika.Protocols.csproj" />
+  </ItemGroup>
+</Project>

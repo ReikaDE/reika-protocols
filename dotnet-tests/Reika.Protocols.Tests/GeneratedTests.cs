@@ -1,0 +1,53 @@
+// SPDX-FileCopyrightText: 2026 ReikaDE contributors
+// SPDX-License-Identifier: MIT
+
+using Reika.Protocols.Tests.Generated.ReikaTestV1;
+using Xunit;
+
+namespace Reika.Protocols.Tests;
+
+/// <summary>
+/// The test protocol as NWayland's generator builds it. Error values are 1 and
+/// 7 (and 3 on the second interface), so a generator that numbers entries by
+/// position instead of by value fails here.
+/// </summary>
+public class GeneratedTests
+{
+    [Fact]
+    public void ErrorEnumsKeepTheirValues()
+    {
+        Assert.Equal(1u, (uint)ReikaTestManagerV1.ErrorEnum.InvalidKind);
+        Assert.Equal(7u, (uint)ReikaTestManagerV1.ErrorEnum.TooMany);
+        Assert.Equal(3u, (uint)ReikaTestThingV1.ErrorEnum.NoFlags);
+    }
+
+    [Fact]
+    public void EnumsKeepTheirValues()
+    {
+        Assert.Equal(0u, (uint)ReikaTestManagerV1.KindEnum.Plain);
+        Assert.Equal(1u, (uint)ReikaTestManagerV1.KindEnum.Fancy);
+    }
+
+    [Fact]
+    public void BitfieldsAreFlags()
+    {
+        Assert.True(Attribute.IsDefined(typeof(ReikaTestThingV1.FlagsEnum), typeof(FlagsAttribute)));
+        Assert.Equal(1u, (uint)ReikaTestThingV1.FlagsEnum.Soft);
+        Assert.Equal(2u, (uint)ReikaTestThingV1.FlagsEnum.Twice);
+        Assert.Equal(4u, (uint)ReikaTestThingV1.FlagsEnum.Sideways);
+        var both = ReikaTestThingV1.FlagsEnum.Soft | ReikaTestThingV1.FlagsEnum.Sideways;
+        Assert.Equal(5u, (uint)both);
+    }
+
+    [Fact]
+    public void InterfacesHaveTheirNamesAndVersions()
+    {
+        Assert.Equal("reika_test_manager_v1", ReikaTestManagerV1.ProxyType.Interface.Name);
+        Assert.Equal(1, ReikaTestManagerV1.ProxyType.Interface.Version);
+        Assert.Equal("reika_test_thing_v1", ReikaTestThingV1.ProxyType.Interface.Name);
+        Assert.Equal(1, ReikaTestThingV1.ProxyType.Interface.Version);
+    }
+
+    [Fact]
+    public void TheLibraryListsNoProtocolsYet() => Assert.Empty(Protocols.Names);
+}

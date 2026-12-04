@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<protocol name="reika_test_v1">
+  <copyright>
+    SPDX-FileCopyrightText: 2026 ReikaDE contributors
+    SPDX-License-Identifier: MIT
+  </copyright>
+
+  <description summary="a protocol for testing the pipeline">
+    Not a real protocol: it holds what the generators must handle (error
+    enums, bitfields, enum arguments, new objects, destructors, and a
+    second interface) so that the Rust and C# bindings are built and
+    checked before any real protocol needs them. Nothing ships it.
+  </description>
+
+  <interface name="reika_test_manager_v1" version="1">
+    <description summary="makes things">
+      A global that makes things.
+    </description>
+
+    <enum name="error">
+      <description summary="protocol errors">
+        Error values start above 0 and leave a gap, so a binding that
+        numbers them by position instead of by value is caught.
+      </description>
+      <entry name="invalid_kind" value="1" summary="the kind is not one of the kind enum"/>
+      <entry name="too_many" value="7" summary="more than four things at once"/>
+    </enum>
+
+    <enum name="kind">
+      <description summary="what a thing is"/>
+      <entry name="plain" value="0" summary="a plain thing"/>
+      <entry name="fancy" value="1" summary="a fancy thing"/>
+    </enum>
+
+    <request name="destroy" type="destructor">
+      <description summary="destroys the manager">
+        Things already made stay.
+      </description>
+    </request>
+
+    <request name="get_thing">
+      <description summary="makes a thing">
+        Makes a thing of a kind. An unknown kind is the invalid_kind error,
+        a fifth thing alive at once the too_many error.
+      </description>
+      <arg name="id" type="new_id" interface="reika_test_thing_v1" summary="the new thing"/>
+      <arg name="kind" type="uint" enum="kind" summary="its kind"/>
+    </request>
+  </interface>
+
+  <interface name="reika_test_thing_v1" version="1">
+    <description summary="a thing">
+      A thing that answers pokes.
+    </description>
+
+    <enum name="error">
+      <description summary="protocol errors"/>
+      <entry name="no_flags" value="3" summary="a poke without flags"/>
+    </enum>
+
+    <enum name="flags" bitfield="true">
+      <description summary="how a thing is poked"/>
+      <entry name="soft" value="1" summary="softly"/>
+      <entry name="twice" value="2" summary="twice"/>
+      <entry name="sideways" value="4" summary="sideways"/>
+    </enum>
+
+    <request name="destroy" type="destructor">
+      <description summary="destroys the thing"/>
+    </request>
+
+    <request name="poke">
+      <description summary="pokes the thing">
+        The thing answers with poked. No flags is the no_flags error.
+      </description>
+      <arg name="flags" type="uint" enum="flags" summary="how"/>
+      <arg name="note" type="string" summary="anything, in UTF-8"/>
+    </request>
+
+    <event name="poked">
+      <description summary="the answer to a poke">
+        The flags and note of the poke, and how many pokes there were.
+      </description>
+      <arg name="flags" type="uint" enum="flags" summary="the poke's flags"/>
+      <arg name="note" type="string" summary="the poke's note"/>
+      <arg name="count" type="uint" summary="pokes so far, this one included"/>
+    </event>
+  </interface>
+</protocol>

@@ -1,0 +1,13 @@
+<Project>
+  <!-- Versions match reika-epoch/pins.env; `just check-pins` there verifies them. -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The runtime and generator Avalonia's Wayland backend uses: one copy loads. -->
+    <PackageVersion Include="NWayland" Version="0.11.0" />
+    <PackageVersion Include="NWayland.Generator" Version="0.11.0" />
+    <!-- Tests -->
+    <PackageVersion Include="xunit.v3" Version="4.0.3" />
+  </ItemGroup>
+</Project>

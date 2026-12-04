@@ -1,0 +1,44 @@
+[workspace]
+resolver = "3"
+members = ["."]
+
+[workspace.package]
+edition = "2024"
+license = "MIT"
+repository = "https://github.com/ReikaDE/reika-protocols"
+
+[package]
+name = "reika-protocols"
+version = "0.1.0"
+description = "Reika DE's private Wayland protocols, as Rust bindings"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[features]
+default = []
+# Bindings for clients (wayland-client) and for the compositor (wayland-server).
+client = ["dep:wayland-client"]
+server = ["dep:wayland-server"]
+
+[dependencies]
+# The versions Smithay uses in reika-comp, so one copy of each is built.
+# The first protocol adds wayland-backend, wayland-scanner, and bitflags
+# here, which its generated code uses (see the dev-dependencies).
+wayland-client = { version = "0.31.15", optional = true }
+wayland-server = { version = "0.31.14", optional = true }
+
+[dev-dependencies]
+wayland-backend = "0.3.17"
+wayland-scanner = "0.31.11"
+wayland-client = "0.31.15"
+wayland-server = "0.31.14"
+bitflags = "2"
+quick-xml = "0.41"
+
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+missing_docs = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
