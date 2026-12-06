@@ -14,7 +14,9 @@
     <PackageReference Include="NWayland.Generator" PrivateAssets="all" />
     <!-- Generated bindings expect it in scope, as Avalonia.Wayland has it. -->
     <Using Include="NWayland" />
-    <!-- Every protocol, generated into Reika.Protocols. -->
+    <!-- Every protocol, generated into Reika.Protocols, and the upstream
+         ones they name (window lists, for the shell). -->
     <AdditionalFiles Include="../../protocols/*.xml" NWaylandNamespace="Reika.Protocols" />
+    <AdditionalFiles Include="../../protocols/upstream/*.xml" NWaylandNamespace="Reika.Protocols.Wlr" />
   </ItemGroup>
 </Project>

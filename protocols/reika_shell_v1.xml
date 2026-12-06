@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<protocol name="reika_shell_v1">
+  <copyright>
+    SPDX-FileCopyrightText: 2026 ReikaDE contributors
+    SPDX-License-Identifier: MIT
+  </copyright>
+
+  <description summary="what Reika's shell needs from the compositor">
+    The compositor and the desktop shell (panels, launcher, desktop) share
+    what the standard protocols do not carry: when the user asks for the
+    launcher, which screen is the primary one, and what a window list
+    leaves out (attention, the window's desktop, its icon).
+
+    Window lists and their actions stay with
+    wlr-foreign-toplevel-management-unstable-v1; this protocol only adds to
+    its handles. Screens are named by wl_output's name (version 4), so the
+    shell needs no wl_output bound to understand an event.
+
+    Only programs the compositor lets see window lists get this global.
+  </description>
+
+  <interface name="reika_shell_manager_v1" version="1">
+    <description summary="the shell's global">
+      Bound once by the shell. Right after it is bound, primary_output is
+      sent with the current primary screen.
+
+      When several clients bind it, every one of them gets every event:
+      the compositor does not choose a shell.
+    </description>
+
+    <request name="destroy" type="destructor">
+      <description summary="lets go of the global">
+        Window objects already made stay, and keep working.
+      </description>
+    </request>
+
+    <request name="get_window">
+      <description summary="what the window list leaves out, for one window">
+        Makes a window object for a handle of
+        zwlr_foreign_toplevel_manager_v1 that this client has. Its events
+        come before the handle's done event, and apply with it. When the
+        handle is closed, the window object sends nothing more, and should
+        be destroyed.
+
+        Asking twice for the same handle makes two objects that send the
+        same events.
+      </description>
+      <arg name="id" type="new_id" interface="reika_shell_window_v1" summary="the new window object"/>
+      <arg name="handle" type="object" interface="zwlr_foreign_toplevel_handle_v1" summary="the window list's handle"/>
+    </request>
+
+    <event name="launcher">
+      <description summary="the user asked for the launcher">
+        Sent when the user asks for the launcher (a tap of Meta, by
+        default), whether or not it is open: the shell opens it on that
+        screen, or closes it if it is open. The screen is the one with the
+        pointer.
+      </description>
+      <arg name="output" type="string" summary="the screen's wl_output name, such as DP-1"/>
+    </event>
+
+    <event name="primary_output">
+      <description summary="the primary screen">
+        Sent when the global is bound, and whenever the primary screen
+        changes. The full panel and the desktop's icons go there. An empty
+        name means no screen is on.
+      </description>
+      <arg name="output" type="string" summary="the screen's wl_output name, or empty"/>
+    </event>
+  </interface>
+
+  <interface name="reika_shell_window_v1" version="1">
+    <description summary="one window's extras">
+      What the window list leaves out for one window. Every event is sent
+      once when the object is made, then each time it changes, before the
+      handle's done event.
+    </description>
+
+    <request name="destroy" type="destructor">
+      <description summary="destroys the window object">
+        The handle stays.
+      </description>
+    </request>
+
+    <event name="attention">
+      <description summary="whether the window asks for attention">
+        A window asks for attention when it wants the focus and does not
+        get it (an activation request without a valid token, or an X11
+        urgency hint). It stops asking when it is activated.
+      </description>
+      <arg name="asks" type="uint" summary="1 when it asks for attention, 0 otherwise"/>
+    </event>
+
+    <event name="desktop">
+      <description summary="the virtual desktop the window is on">
+        The desktop's number, from 1, in the order ext-workspace-v1 lists
+        the desktops.
+      </description>
+      <arg name="number" type="uint" summary="the desktop, from 1"/>
+    </event>
+
+    <event name="icon">
+      <description summary="the icon the program gave the window">
+        The icon theme name the program set with xdg-toplevel-icon-v1, or
+        an empty string when it set none, or set only pixels. With an empty
+        name the shell takes the icon of the program's desktop entry.
+      </description>
+      <arg name="name" type="string" summary="an icon theme name, or empty"/>
+    </event>
+  </interface>
+</protocol>

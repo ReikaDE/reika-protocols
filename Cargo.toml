@@ -18,15 +18,18 @@ repository.workspace = true
 [features]
 default = []
 # Bindings for clients (wayland-client) and for the compositor (wayland-server).
-client = ["dep:wayland-client"]
-server = ["dep:wayland-server"]
+client = ["dep:wayland-client", "wayland-protocols-wlr/client"]
+server = ["dep:wayland-server", "wayland-protocols-wlr/server"]
 
 [dependencies]
 # The versions Smithay uses in reika-comp, so one copy of each is built.
-# The first protocol adds wayland-backend, wayland-scanner, and bitflags
-# here, which its generated code uses (see the dev-dependencies).
+wayland-backend = "0.3.17"
+wayland-scanner = "0.31.11"
+bitflags = "2"
 wayland-client = { version = "0.31.15", optional = true }
 wayland-server = { version = "0.31.14", optional = true }
+# reika_shell_v1 adds to wlr-foreign-toplevel-management's handles.
+wayland-protocols-wlr = "0.3.12"
 
 [dev-dependencies]
 wayland-backend = "0.3.17"

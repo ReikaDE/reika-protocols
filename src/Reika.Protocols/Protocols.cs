@@ -6,10 +6,11 @@ namespace Reika.Protocols;
 /// <summary>
 /// Reika DE's private Wayland protocols (<c>protocols/*.xml</c>), generated
 /// with NWayland's generator into this namespace; the Rust crate generates
-/// the same files. There are none yet: the first comes with the shell.
+/// the same files. The upstream protocols they name are generated into
+/// <c>Reika.Protocols.Wlr</c>.
 /// </summary>
 public static class Protocols
 {
     /// <summary>The protocols in this build, by name (<c>reika_..._v1</c>).</summary>
-    public static IReadOnlyList<string> Names { get; } = [];
+    public static IReadOnlyList<string> Names { get; } = ["reika_shell_v1"];
 }

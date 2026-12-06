@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026 ReikaDE contributors
 // SPDX-License-Identifier: MIT
 
+using Reika.Protocols.ReikaShellV1;
 using Reika.Protocols.Tests.Generated.ReikaTestV1;
+using Reika.Protocols.Wlr.WlrForeignToplevelManagementUnstableV1;
 using Xunit;
 
 namespace Reika.Protocols.Tests;
@@ -49,5 +51,15 @@ public class GeneratedTests
     }
 
     [Fact]
-    public void TheLibraryListsNoProtocolsYet() => Assert.Empty(Protocols.Names);
+    public void TheLibraryListsItsProtocols() => Assert.Equal(["reika_shell_v1"], Protocols.Names);
+
+    [Fact]
+    public void TheShellProtocolNamesTheWindowListsHandles()
+    {
+        Assert.Equal("reika_shell_manager_v1", ReikaShellManagerV1.ProxyType.Interface.Name);
+        Assert.Equal("reika_shell_window_v1", ReikaShellWindowV1.ProxyType.Interface.Name);
+        Assert.Equal("zwlr_foreign_toplevel_handle_v1", ZwlrForeignToplevelHandleV1.ProxyType.Interface.Name);
+        var getWindow = typeof(ReikaShellManagerV1).GetMethod("GetWindow")!;
+        Assert.Contains(getWindow.GetParameters(), p => p.ParameterType == typeof(ZwlrForeignToplevelHandleV1));
+    }
 }

@@ -5,10 +5,11 @@
 //! bindings for clients (feature `client`) and the compositor (feature
 //! `server`). C# programs get the same protocols from `Reika.Protocols`.
 //!
-//! There are no protocols yet; the first comes with the shell. A protocol is
-//! added by putting its XML in `protocols/` and a module for it in
-//! [`client`] and [`server`], as `tests/generated.rs` does for the test
-//! protocol.
+//! A protocol is added by putting its XML in `protocols/` and a module for
+//! it in [`client`] and [`server`].
+//!
+//! - `reika_shell_v1`: what the desktop shell needs from the compositor
+//!   (the launcher, the primary screen, and what window lists leave out).
 
 #![cfg_attr(docsrs, feature(doc_cfg))]
 
@@ -17,6 +18,24 @@
 pub mod client {
     /// The `wayland-client` these bindings are built with.
     pub use wayland_client;
+
+    /// `reika_shell_v1`.
+    pub mod shell {
+        #![allow(missing_docs, non_upper_case_globals, clippy::all)]
+        // The generated code names these crates through `super`.
+        #[allow(clippy::single_component_path_imports)]
+        use wayland_client;
+        use wayland_protocols_wlr::foreign_toplevel::v1::client::*;
+
+        #[doc(hidden)]
+        pub mod __interfaces {
+            use wayland_protocols_wlr::foreign_toplevel::v1::client::__interfaces::*;
+            wayland_scanner::generate_interfaces!("protocols/reika_shell_v1.xml");
+        }
+        use self::__interfaces::*;
+
+        wayland_scanner::generate_client_code!("protocols/reika_shell_v1.xml");
+    }
 }
 
 /// Compositor bindings.
@@ -24,4 +43,22 @@ pub mod client {
 pub mod server {
     /// The `wayland-server` these bindings are built with.
     pub use wayland_server;
+
+    /// `reika_shell_v1`.
+    pub mod shell {
+        #![allow(missing_docs, non_upper_case_globals, clippy::all)]
+        // The generated code names these crates through `super`.
+        use wayland_protocols_wlr::foreign_toplevel::v1::server::*;
+        #[allow(clippy::single_component_path_imports)]
+        use wayland_server;
+
+        #[doc(hidden)]
+        pub mod __interfaces {
+            use wayland_protocols_wlr::foreign_toplevel::v1::server::__interfaces::*;
+            wayland_scanner::generate_interfaces!("protocols/reika_shell_v1.xml");
+        }
+        use self::__interfaces::*;
+
+        wayland_scanner::generate_server_code!("protocols/reika_shell_v1.xml");
+    }
 }

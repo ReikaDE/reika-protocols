@@ -7,3 +7,11 @@ path = ["*.json", "*.toml", "*.lock", ".gitignore", ".editorconfig", "*.props", 
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 ReikaDE contributors"
 SPDX-License-Identifier = "CC0-1.0"
+
+# wlr-protocols, copied unchanged from wayland-protocols-wlr 0.3.12, for the
+# C# generator: reika_shell_v1 adds to its handles.
+[[annotations]]
+path = "protocols/upstream/wlr-foreign-toplevel-management-unstable-v1.xml"
+precedence = "override"
+SPDX-FileCopyrightText = "2018 Ilia Bozhinov"
+SPDX-License-Identifier = "HPND-sell-variant"
