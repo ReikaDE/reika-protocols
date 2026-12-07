@@ -62,4 +62,13 @@ public class GeneratedTests
         var getWindow = typeof(ReikaShellManagerV1).GetMethod("GetWindow")!;
         Assert.Contains(getWindow.GetParameters(), p => p.ParameterType == typeof(ZwlrForeignToplevelHandleV1));
     }
+
+    [Fact]
+    public void VersionTwoMovesWindowsToDesktops()
+    {
+        Assert.Equal(2, ReikaShellManagerV1.ProxyType.Interface.Version);
+        Assert.Equal(2, ReikaShellWindowV1.ProxyType.Interface.Version);
+        var move = typeof(ReikaShellWindowV1).GetMethod("MoveToDesktop")!;
+        Assert.Equal([typeof(uint)], move.GetParameters().Select(p => p.ParameterType));
+    }
 }

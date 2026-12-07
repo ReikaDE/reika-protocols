@@ -19,13 +19,16 @@
     Only programs the compositor lets see window lists get this global.
   </description>
 
-  <interface name="reika_shell_manager_v1" version="1">
+  <interface name="reika_shell_manager_v1" version="2">
     <description summary="the shell's global">
       Bound once by the shell. Right after it is bound, primary_output is
       sent with the current primary screen.
 
       When several clients bind it, every one of them gets every event:
       the compositor does not choose a shell.
+
+      Version 2 adds move_to_desktop to window objects. Window objects
+      have the version of the global they were made from.
     </description>
 
     <request name="destroy" type="destructor">
@@ -69,7 +72,7 @@
     </event>
   </interface>
 
-  <interface name="reika_shell_window_v1" version="1">
+  <interface name="reika_shell_window_v1" version="2">
     <description summary="one window's extras">
       What the window list leaves out for one window. Every event is sent
       once when the object is made, then each time it changes, before the
@@ -80,6 +83,17 @@
       <description summary="destroys the window object">
         The handle stays.
       </description>
+    </request>
+
+    <request name="move_to_desktop" since="2">
+      <description summary="moves the window to another virtual desktop">
+        Moves the window to the desktop with this number, from 1, in the
+        order ext-workspace-v1 lists the desktops, as the user would with
+        the window's menu. A number with no desktop, and a window that is
+        already closed, are ignored. The desktop event follows when the
+        window moved.
+      </description>
+      <arg name="number" type="uint" summary="the desktop, from 1"/>
     </request>
 
     <event name="attention">
