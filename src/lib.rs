@@ -10,6 +10,9 @@
 //!
 //! - `reika_shell_v1`: what the desktop shell needs from the compositor
 //!   (the launcher, the primary screen, and what window lists leave out).
+//! - `reika_displays_v1`: what display settings need beside
+//!   wlr-output-management (the primary screen, the VRR policy, the bit
+//!   depth, fixed settings, and trials that revert by themselves).
 
 #![cfg_attr(docsrs, feature(doc_cfg))]
 
@@ -36,6 +39,23 @@ pub mod client {
 
         wayland_scanner::generate_client_code!("protocols/reika_shell_v1.xml");
     }
+    /// `reika_displays_v1`.
+    pub mod displays {
+        #![allow(missing_docs, non_upper_case_globals, clippy::all)]
+        // The generated code names these crates through `super`.
+        #[allow(clippy::single_component_path_imports)]
+        use wayland_client;
+        use wayland_protocols_wlr::output_management::v1::client::*;
+
+        #[doc(hidden)]
+        pub mod __interfaces {
+            use wayland_protocols_wlr::output_management::v1::client::__interfaces::*;
+            wayland_scanner::generate_interfaces!("protocols/reika_displays_v1.xml");
+        }
+        use self::__interfaces::*;
+
+        wayland_scanner::generate_client_code!("protocols/reika_displays_v1.xml");
+    }
 }
 
 /// Compositor bindings.
@@ -60,5 +80,23 @@ pub mod server {
         use self::__interfaces::*;
 
         wayland_scanner::generate_server_code!("protocols/reika_shell_v1.xml");
+    }
+
+    /// `reika_displays_v1`.
+    pub mod displays {
+        #![allow(missing_docs, non_upper_case_globals, clippy::all)]
+        // The generated code names these crates through `super`.
+        use wayland_protocols_wlr::output_management::v1::server::*;
+        #[allow(clippy::single_component_path_imports)]
+        use wayland_server;
+
+        #[doc(hidden)]
+        pub mod __interfaces {
+            use wayland_protocols_wlr::output_management::v1::server::__interfaces::*;
+            wayland_scanner::generate_interfaces!("protocols/reika_displays_v1.xml");
+        }
+        use self::__interfaces::*;
+
+        wayland_scanner::generate_server_code!("protocols/reika_displays_v1.xml");
     }
 }

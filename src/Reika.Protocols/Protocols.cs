@@ -12,5 +12,5 @@ namespace Reika.Protocols;
 public static class Protocols
 {
     /// <summary>The protocols in this build, by name (<c>reika_..._v1</c>).</summary>
-    public static IReadOnlyList<string> Names { get; } = ["reika_shell_v1"];
+    public static IReadOnlyList<string> Names { get; } = ["reika_displays_v1", "reika_shell_v1"];
 }

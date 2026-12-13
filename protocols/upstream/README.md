@@ -7,6 +7,7 @@ bindings take them from their crates instead.
 | File | From |
 | --- | --- |
 | `wlr-foreign-toplevel-management-unstable-v1.xml` | `wayland-protocols-wlr` 0.3.12 (`wlr-protocols/unstable/`) |
+| `wlr-output-management-unstable-v1.xml` | `wayland-protocols-wlr` 0.3.12 (`wlr-protocols/unstable/`) |
 
 Both bindings must agree on them: update a copy together with the crate's
 version in `Cargo.toml`.

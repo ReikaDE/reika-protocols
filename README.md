@@ -13,6 +13,10 @@ The protocols:
 
 - `reika_shell_v1`: what the desktop shell needs from the compositor (the
   launcher, the primary screen, and what window lists leave out).
+- `reika_displays_v1`: what display settings need beside
+  wlr-output-management (the primary screen, the VRR policy, the bit
+  depth, settings the configuration file fixes, and trials that revert by
+  themselves).
 
 Upstream protocols that these name are copied in `protocols/upstream/` for
 the C# generator. A test protocol (`tests/protocols/`) keeps the pipeline

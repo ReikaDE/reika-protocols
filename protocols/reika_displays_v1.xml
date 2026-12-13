@@ -1,0 +1,248 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<protocol name="reika_displays_v1">
+  <copyright>
+    SPDX-FileCopyrightText: 2026 ReikaDE contributors
+    SPDX-License-Identifier: MIT
+  </copyright>
+
+  <description summary="display settings that wlr-output-management leaves out">
+    Adds to wlr-output-management-unstable-v1 what Reika's display settings
+    need: the primary screen, the variable refresh rate policy, the bit
+    depth, which settings the user's configuration file fixes, and trials:
+    a layout that the compositor puts back by itself unless it is kept in
+    time.
+
+    Heads, modes, and configurations stay with wlr-output-management; this
+    protocol only adds to its objects. Only programs that the compositor
+    lets arrange outputs get this global.
+  </description>
+
+  <interface name="reika_displays_manager_v1" version="1">
+    <description summary="the extension's global">
+      Makes extras for the heads and configurations of a
+      zwlr_output_manager_v1 that this client has.
+    </description>
+
+    <request name="destroy" type="destructor">
+      <description summary="lets go of the global">
+        Objects already made stay, and keep working.
+      </description>
+    </request>
+
+    <request name="get_head">
+      <description summary="the extras of one head">
+        Makes a head object for a zwlr_output_head_v1. Its events are sent
+        once, then each time something changes, and each time end with done.
+        When the head is finished, the object sends nothing more, and should
+        be destroyed.
+      </description>
+      <arg name="id" type="new_id" interface="reika_display_head_v1" summary="the new head object"/>
+      <arg name="head" type="object" interface="zwlr_output_head_v1" summary="the head"/>
+    </request>
+
+    <request name="get_configuration">
+      <description summary="the extras of one configuration">
+        Makes a configuration object for a zwlr_output_configuration_v1
+        that has not been applied or tested yet. What it sets counts when
+        that configuration is applied or tested. Asking twice for the same
+        configuration is the already_extended error.
+      </description>
+      <arg name="id" type="new_id" interface="reika_display_configuration_v1" summary="the new configuration object"/>
+      <arg name="configuration" type="object" interface="zwlr_output_configuration_v1" summary="the configuration"/>
+    </request>
+
+    <enum name="error">
+      <description summary="the manager's errors"/>
+      <entry name="already_extended" value="1" summary="the configuration has a configuration object already"/>
+    </enum>
+  </interface>
+
+  <interface name="reika_display_head_v1" version="1">
+    <description summary="one head's extras">
+      What wlr-output-management leaves out for one head.
+    </description>
+
+    <request name="destroy" type="destructor">
+      <description summary="destroys the head object">
+        The head stays.
+      </description>
+    </request>
+
+    <enum name="vrr_policy">
+      <description summary="when the refresh rate may vary">
+        wlr-output-management's adaptive sync is on for both on and
+        fullscreen.
+      </description>
+      <entry name="off" value="0" summary="never"/>
+      <entry name="on" value="1" summary="always"/>
+      <entry name="fullscreen" value="2" summary="while a fullscreen window is on top of the output"/>
+    </enum>
+
+    <enum name="capability" bitfield="true">
+      <description summary="what the monitor can do"/>
+      <entry name="vrr" value="1" summary="it can vary its refresh rate"/>
+    </enum>
+
+    <enum name="setting" bitfield="true">
+      <description summary="the settings of a head">
+        Both those of wlr-output-management and those of this protocol.
+      </description>
+      <entry name="enabled" value="1" summary="whether it is on"/>
+      <entry name="mode" value="2" summary="the mode"/>
+      <entry name="scale" value="4" summary="the scale"/>
+      <entry name="position" value="8" summary="the position"/>
+      <entry name="vrr" value="16" summary="the variable refresh rate policy, and adaptive sync"/>
+      <entry name="bit_depth" value="32" summary="the bit depth"/>
+      <entry name="primary" value="64" summary="whether it is the primary screen"/>
+    </enum>
+
+    <event name="primary">
+      <description summary="whether it is the primary screen">
+        The primary screen has the full panel and the desktop's icons. At
+        most one head that is on is primary.
+      </description>
+      <arg name="primary" type="uint" summary="1 when it is the primary screen, 0 otherwise"/>
+    </event>
+
+    <event name="vrr_policy">
+      <description summary="when its refresh rate may vary">
+        The policy that is set, also for a monitor that cannot vary its
+        refresh rate (see capabilities).
+      </description>
+      <arg name="policy" type="uint" enum="vrr_policy" summary="the policy"/>
+    </event>
+
+    <event name="bit_depth">
+      <description summary="the bits per color channel asked for">
+        8 or 10. What the link carries may be less: the kernel chooses up
+        to this.
+      </description>
+      <arg name="bits" type="uint" summary="the bits per channel"/>
+    </event>
+
+    <event name="capabilities">
+      <description summary="what the monitor can do"/>
+      <arg name="capabilities" type="uint" enum="capability" summary="the capabilities"/>
+    </event>
+
+    <event name="fixed">
+      <description summary="settings that the configuration file fixes">
+        Settings that the user's configuration file sets for this head
+        while these monitors are connected. A configuration that changes
+        one of them fails.
+      </description>
+      <arg name="settings" type="uint" enum="setting" summary="the fixed settings"/>
+    </event>
+
+    <event name="done">
+      <description summary="the events before this one apply together"/>
+    </event>
+  </interface>
+
+  <interface name="reika_display_configuration_v1" version="1">
+    <description summary="one configuration's extras">
+      Settings to change with a zwlr_output_configuration_v1, and whether
+      it is a trial. Each request may be made before the configuration is
+      applied or tested, else it is the already_used error. A head named
+      here has to be enabled in the configuration when it is applied or
+      tested, else the configuration fails.
+    </description>
+
+    <request name="destroy" type="destructor">
+      <description summary="destroys the configuration object">
+        What it set still counts, and a trial it made goes on.
+      </description>
+    </request>
+
+    <enum name="error">
+      <description summary="the configuration's errors"/>
+      <entry name="already_used" value="1" summary="the configuration was applied or tested"/>
+      <entry name="already_set" value="2" summary="the setting was set before"/>
+      <entry name="invalid_policy" value="3" summary="not a policy"/>
+      <entry name="invalid_bit_depth" value="4" summary="not 8 or 10"/>
+      <entry name="invalid_time" value="5" summary="a trial time out of range"/>
+    </enum>
+
+    <request name="set_primary">
+      <description summary="makes a head the primary screen">
+        The others stop being primary. Without it, the primary screen stays
+        the one it is.
+      </description>
+      <arg name="head" type="object" interface="zwlr_output_head_v1" summary="the head"/>
+    </request>
+
+    <request name="set_vrr_policy">
+      <description summary="sets a head's policy">
+        This counts instead of wlr-output-management's adaptive sync for
+        the head.
+      </description>
+      <arg name="head" type="object" interface="zwlr_output_head_v1" summary="the head"/>
+      <arg name="policy" type="uint" enum="reika_display_head_v1.vrr_policy" summary="the policy"/>
+    </request>
+
+    <request name="set_bit_depth">
+      <description summary="sets a head's bit depth"/>
+      <arg name="head" type="object" interface="zwlr_output_head_v1" summary="the head"/>
+      <arg name="bits" type="uint" summary="8 or 10"/>
+    </request>
+
+    <request name="trial">
+      <description summary="applies it as a trial">
+        When the configuration is applied, the layout is used but not
+        saved. Unless the trial is kept within this many seconds, the
+        layout from before comes back, also when this client is gone. The
+        trial's events say how it ended.
+
+        While a trial runs, other configurations fail. A test starts no
+        trial: it ends with not_applied.
+      </description>
+      <arg name="id" type="new_id" interface="reika_display_trial_v1" summary="the new trial"/>
+      <arg name="seconds" type="uint" summary="from 5 to 120"/>
+    </request>
+  </interface>
+
+  <interface name="reika_display_trial_v1" version="1">
+    <description summary="a layout that is put back unless it is kept">
+      Sends exactly one of kept and reverted, then nothing more.
+    </description>
+
+    <request name="destroy" type="destructor">
+      <description summary="destroys the trial object">
+        A trial that runs goes on, and ends as it would.
+      </description>
+    </request>
+
+    <request name="keep">
+      <description summary="keeps the layout">
+        The layout is saved, and kept follows. Ignored once the trial ended.
+      </description>
+    </request>
+
+    <request name="revert">
+      <description summary="puts the layout from before back now">
+        reverted follows. Ignored once the trial ended.
+      </description>
+    </request>
+
+    <enum name="reason">
+      <description summary="why the layout from before came back"/>
+      <entry name="requested" value="0" summary="the client asked"/>
+      <entry name="expired" value="1" summary="its time ran out"/>
+      <entry name="not_applied" value="2" summary="the configuration failed or was cancelled"/>
+      <entry name="monitors" value="3" summary="the monitors changed"/>
+      <entry name="failed" value="4" summary="the layout stopped working when it was set up again"/>
+    </enum>
+
+    <event name="kept">
+      <description summary="the layout is saved"/>
+    </event>
+
+    <event name="reverted">
+      <description summary="the layout from before is back">
+        With not_applied, nothing changed. With monitors, the layout saved
+        for the monitors now connected is used.
+      </description>
+      <arg name="reason" type="uint" enum="reason" summary="why"/>
+    </event>
+  </interface>
+</protocol>

@@ -28,7 +28,8 @@ wayland-scanner = "0.31.11"
 bitflags = "2"
 wayland-client = { version = "0.31.15", optional = true }
 wayland-server = { version = "0.31.14", optional = true }
-# reika_shell_v1 adds to wlr-foreign-toplevel-management's handles.
+# reika_shell_v1 adds to wlr-foreign-toplevel-management's handles, and
+# reika_displays_v1 to wlr-output-management's heads.
 wayland-protocols-wlr = "0.3.12"
 
 [dev-dependencies]

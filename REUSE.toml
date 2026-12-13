@@ -15,3 +15,11 @@ path = "protocols/upstream/wlr-foreign-toplevel-management-unstable-v1.xml"
 precedence = "override"
 SPDX-FileCopyrightText = "2018 Ilia Bozhinov"
 SPDX-License-Identifier = "HPND-sell-variant"
+
+# The same, for the C# generator: reika_displays_v1 adds to its heads and
+# configurations.
+[[annotations]]
+path = "protocols/upstream/wlr-output-management-unstable-v1.xml"
+precedence = "override"
+SPDX-FileCopyrightText = "2019 Purism SPC"
+SPDX-License-Identifier = "HPND-sell-variant"

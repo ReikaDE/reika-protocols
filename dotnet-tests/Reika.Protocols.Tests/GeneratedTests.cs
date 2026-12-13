@@ -1,9 +1,11 @@
 // SPDX-FileCopyrightText: 2026 ReikaDE contributors
 // SPDX-License-Identifier: MIT
 
+using Reika.Protocols.ReikaDisplaysV1;
 using Reika.Protocols.ReikaShellV1;
 using Reika.Protocols.Tests.Generated.ReikaTestV1;
 using Reika.Protocols.Wlr.WlrForeignToplevelManagementUnstableV1;
+using Reika.Protocols.Wlr.WlrOutputManagementUnstableV1;
 using Xunit;
 
 namespace Reika.Protocols.Tests;
@@ -51,7 +53,7 @@ public class GeneratedTests
     }
 
     [Fact]
-    public void TheLibraryListsItsProtocols() => Assert.Equal(["reika_shell_v1"], Protocols.Names);
+    public void TheLibraryListsItsProtocols() => Assert.Equal(["reika_displays_v1", "reika_shell_v1"], Protocols.Names);
 
     [Fact]
     public void TheShellProtocolNamesTheWindowListsHandles()
@@ -61,6 +63,19 @@ public class GeneratedTests
         Assert.Equal("zwlr_foreign_toplevel_handle_v1", ZwlrForeignToplevelHandleV1.ProxyType.Interface.Name);
         var getWindow = typeof(ReikaShellManagerV1).GetMethod("GetWindow")!;
         Assert.Contains(getWindow.GetParameters(), p => p.ParameterType == typeof(ZwlrForeignToplevelHandleV1));
+    }
+
+    [Fact]
+    public void TheDisplaysProtocolNamesOutputManagementsObjects()
+    {
+        Assert.Equal("reika_displays_manager_v1", ReikaDisplaysManagerV1.ProxyType.Interface.Name);
+        Assert.Equal("zwlr_output_head_v1", ZwlrOutputHeadV1.ProxyType.Interface.Name);
+        var getHead = typeof(ReikaDisplaysManagerV1).GetMethod("GetHead")!;
+        Assert.Contains(getHead.GetParameters(), p => p.ParameterType == typeof(ZwlrOutputHeadV1));
+        var getConfiguration = typeof(ReikaDisplaysManagerV1).GetMethod("GetConfiguration")!;
+        Assert.Contains(getConfiguration.GetParameters(), p => p.ParameterType == typeof(ZwlrOutputConfigurationV1));
+        Assert.Equal(64u, (uint)ReikaDisplayHeadV1.SettingEnum.Primary);
+        Assert.Equal(2u, (uint)ReikaDisplayHeadV1.VrrPolicyEnum.Fullscreen);
     }
 
     [Fact]
