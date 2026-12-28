@@ -92,11 +92,19 @@ public class GeneratedTests
     [Fact]
     public void VersionFourHasTheSwitcher()
     {
-        Assert.Equal(4, ReikaShellManagerV1.ProxyType.Interface.Version);
-        Assert.Equal(4, ReikaShellWindowV1.ProxyType.Interface.Version);
         Assert.NotNull(typeof(ReikaShellManagerV1).GetMethod("GetSwitcher"));
         var select = typeof(ReikaShellSwitcherV1).GetMethod("Select")!;
         Assert.Equal([typeof(uint), typeof(string)], select.GetParameters().Select(p => p.ParameterType));
+    }
+
+    [Fact]
+    public void VersionFiveHasTheOverviewAndPlaces()
+    {
+        Assert.Equal(5, ReikaShellManagerV1.ProxyType.Interface.Version);
+        Assert.Equal(5, ReikaShellWindowV1.ProxyType.Interface.Version);
+        const System.Reflection.BindingFlags events = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+        Assert.NotNull(typeof(ReikaShellManagerV1.Listener).GetMethod("Overview", events));
+        Assert.Equal(8, typeof(ReikaShellWindowV1.Listener).GetMethod("Place", events)!.GetParameters().Length);
     }
 
     [Fact]

@@ -8,9 +8,9 @@
   <description summary="what Reika's shell needs from the compositor">
     The compositor and the desktop shell (panels, launcher, desktop) share
     what the standard protocols do not carry: when the user asks for the
-    launcher, which screen is the primary one, what a window list leaves
-    out (attention, the window's desktop, its icon), and what the window
-    switcher shows.
+    launcher or the overview, which screen is the primary one, what a
+    window list leaves out (attention, the window's desktop, its icon, its
+    place), and what the window switcher shows.
 
     Window lists and their actions stay with
     wlr-foreign-toplevel-management-unstable-v1; this protocol only adds to
@@ -20,7 +20,7 @@
     Only programs the compositor lets see window lists get this global.
   </description>
 
-  <interface name="reika_shell_manager_v1" version="4">
+  <interface name="reika_shell_manager_v1" version="5">
     <description summary="the shell's global">
       Bound once by the shell. Right after it is bound, primary_output is
       sent with the current primary screen.
@@ -29,8 +29,9 @@
       the compositor does not choose a shell.
 
       Version 2 adds move_to_desktop to window objects, version 3 their
-      identifier, version 4 get_switcher. Window objects have the version of
-      the global they were made from.
+      identifier, version 4 get_switcher, version 5 the overview event and
+      the place of windows. Window objects have the version of the global
+      they were made from.
     </description>
 
     <request name="destroy" type="destructor">
@@ -84,9 +85,19 @@
       </description>
       <arg name="output" type="string" summary="the screen's wl_output name, or empty"/>
     </event>
+
+    <event name="overview" since="5">
+      <description summary="the user asked for the overview">
+        Sent when the user asks for the overview of the desktops and their
+        windows (Meta+W, by default), whether or not it is open: the shell
+        opens it on that screen, or closes it if it is open. The screen is
+        the one with the pointer.
+      </description>
+      <arg name="output" type="string" summary="the screen's wl_output name, such as DP-1"/>
+    </event>
   </interface>
 
-  <interface name="reika_shell_window_v1" version="4">
+  <interface name="reika_shell_window_v1" version="5">
     <description summary="one window's extras">
       What the window list leaves out for one window. Every event is sent
       once when the object is made, then each time it changes, before the
@@ -144,9 +155,29 @@
       </description>
       <arg name="identifier" type="string" summary="the identifier"/>
     </event>
+
+    <event name="place" since="5">
+      <description summary="where the window is">
+        The window's frame on the screen that has its middle, in the
+        screen's logical coordinates, with the size of that screen. Parts
+        of the window can be outside of it. A window on a desktop that is
+        not shown has the place where it will show again.
+
+        Not sent for a minimized window, nor while something is dragged
+        with the pointer or a finger: a window that is moved or resized
+        has its new place at the end.
+      </description>
+      <arg name="output" type="string" summary="the screen's wl_output name"/>
+      <arg name="x" type="int" summary="the left edge, from the screen's left edge"/>
+      <arg name="y" type="int" summary="the top edge, from the screen's top edge"/>
+      <arg name="width" type="int" summary="the width"/>
+      <arg name="height" type="int" summary="the height"/>
+      <arg name="output_width" type="int" summary="the screen's width"/>
+      <arg name="output_height" type="int" summary="the screen's height"/>
+    </event>
   </interface>
 
-  <interface name="reika_shell_switcher_v1" version="4">
+  <interface name="reika_shell_switcher_v1" version="5">
     <description summary="what the window switcher shows">
       The compositor has the keys, the order of the windows, and the one
       that is selected; it switches when the keys are let go, whether or

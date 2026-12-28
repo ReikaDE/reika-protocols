@@ -12,8 +12,8 @@ sides of them:
 The protocols:
 
 - `reika_shell_v1`: what the desktop shell needs from the compositor (the
-  launcher, the primary screen, what window lists leave out, and the window
-  switcher).
+  launcher, the overview, the primary screen, what window lists leave out, and
+  the window switcher).
 - `reika_displays_v1`: what display settings need beside
   wlr-output-management (the primary screen, the VRR policy, the bit
   depth, settings the configuration file fixes, and trials that revert by
