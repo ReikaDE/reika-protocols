@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<protocol name="reika_window_preview_v1">
+  <copyright>
+    SPDX-FileCopyrightText: 2026 ReikaDE contributors
+    SPDX-License-Identifier: MIT
+  </copyright>
+
+  <description summary="live window previews in the shell's surfaces">
+    The shell shows small live pictures of windows: in the window switcher,
+    the overview, and the popup of a group of windows. With this protocol
+    the compositor draws them. The shell says which window, on which of its
+    surfaces, and where; it never gets the window's pixels, and copies
+    nothing.
+
+    Previews are drawn right above their host surface, and below the host's
+    popups. The shell draws everything around them. Where it wants to draw
+    something over a preview, such as a label, it leaves that area out of
+    the preview's visible region.
+
+    Only programs the compositor lets see window lists get this global.
+  </description>
+
+  <interface name="reika_window_preview_manager_v1" version="1">
+    <description summary="makes window previews">
+      Bound by the shell, on the connection its surfaces belong to.
+    </description>
+
+    <request name="destroy" type="destructor">
+      <description summary="lets go of the global">
+        Previews already made stay, and keep working.
+      </description>
+    </request>
+
+    <request name="get_preview">
+      <description summary="a preview of a window on a surface">
+        Makes a preview of a window, drawn on a surface of this client. It
+        shows once it has a rectangle, and while the surface is a layer
+        surface, or a popup of one, that is shown.
+
+        The window is named by its identifier: the one of its
+        ext_foreign_toplevel_handle_v1, which reika_shell_window_v1 sends as
+        well. An identifier that names no open window is not an error: the
+        preview is closed at once.
+
+        A window can have any number of previews, and a surface can host any
+        number of them. Where they overlap, later ones are drawn on top.
+      </description>
+      <arg name="id" type="new_id" interface="reika_window_preview_v1" summary="the new preview"/>
+      <arg name="host" type="object" interface="wl_surface" summary="the surface it is drawn on"/>
+      <arg name="window" type="string" summary="the window's identifier"/>
+    </request>
+  </interface>
+
+  <interface name="reika_window_preview_v1" version="1">
+    <description summary="a live preview of a window">
+      Shows what the window shows, without its frame, its shadow, and its
+      popups. Windows that are minimized or on another desktop have previews
+      too, and go on drawing while one is shown.
+
+      The rectangle and the visible region belong to the host surface's
+      state: they apply with its next wl_surface.commit, together with what
+      the shell draws around the preview.
+
+      Input over a preview goes to the host surface.
+    </description>
+
+    <request name="destroy" type="destructor">
+      <description summary="removes the preview">
+        The preview is gone at once, without a commit of the host surface.
+      </description>
+    </request>
+
+    <request name="set_rectangle">
+      <description summary="where the preview goes">
+        In the host surface's coordinates. The window is scaled down to fit
+        the rectangle, keeps its aspect ratio, and is centered. It is never
+        enlarged. With a width or height of 0, which is also how a preview
+        starts, nothing is drawn.
+
+        A negative width or height raises the invalid_size error.
+      </description>
+      <arg name="x" type="fixed" summary="the left edge"/>
+      <arg name="y" type="fixed" summary="the top edge"/>
+      <arg name="width" type="fixed" summary="the width"/>
+      <arg name="height" type="fixed" summary="the height"/>
+    </request>
+
+    <request name="set_visible_region">
+      <description summary="the part of the preview that is drawn">
+        In the host surface's coordinates. The preview is only drawn inside
+        the region: the shell leaves out what is scrolled out of view, and
+        what it draws there itself. Without a region, which is also how a
+        preview starts, all of it is drawn.
+
+        The region is copied, and can be destroyed at once.
+      </description>
+      <arg name="region" type="object" interface="wl_region" allow-null="true" summary="the region, or null for everything"/>
+    </request>
+
+    <event name="window_size">
+      <description summary="the window's size">
+        The size of what the preview shows, unscaled, in logical pixels.
+        Sent when the preview is made, and each time the size changes, so
+        the shell can fit its cards to the window's aspect ratio.
+      </description>
+      <arg name="width" type="int" summary="the width"/>
+      <arg name="height" type="int" summary="the height"/>
+    </event>
+
+    <event name="closed">
+      <description summary="the window is gone">
+        Nothing is drawn anymore, and no more events are sent. The shell
+        should destroy the preview.
+      </description>
+    </event>
+
+    <enum name="error">
+      <description summary="protocol errors"/>
+      <entry name="invalid_size" value="0" summary="a negative width or height"/>
+    </enum>
+  </interface>
+</protocol>

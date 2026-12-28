@@ -17,6 +17,8 @@ The protocols:
   wlr-output-management (the primary screen, the VRR policy, the bit
   depth, settings the configuration file fixes, and trials that revert by
   themselves).
+- `reika_window_preview_v1`: live previews of windows, which the compositor
+  draws on the shell's surfaces.
 
 Upstream protocols that these name are copied in `protocols/upstream/` for
 the C# generator. A test protocol (`tests/protocols/`) keeps the pipeline

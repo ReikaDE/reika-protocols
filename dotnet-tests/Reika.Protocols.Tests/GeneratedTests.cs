@@ -3,10 +3,14 @@
 
 using Reika.Protocols.ReikaDisplaysV1;
 using Reika.Protocols.ReikaShellV1;
+using Reika.Protocols.ReikaWindowPreviewV1;
 using Reika.Protocols.Tests.Generated.ReikaTestV1;
 using Reika.Protocols.Wlr.WlrForeignToplevelManagementUnstableV1;
 using Reika.Protocols.Wlr.WlrOutputManagementUnstableV1;
+using NWayland.Protocols.Wayland;
 using Xunit;
+// The protocol and its interface have the same name.
+using Preview = Reika.Protocols.ReikaWindowPreviewV1.ReikaWindowPreviewV1;
 
 namespace Reika.Protocols.Tests;
 
@@ -53,7 +57,7 @@ public class GeneratedTests
     }
 
     [Fact]
-    public void TheLibraryListsItsProtocols() => Assert.Equal(["reika_displays_v1", "reika_shell_v1"], Protocols.Names);
+    public void TheLibraryListsItsProtocols() => Assert.Equal(["reika_displays_v1", "reika_shell_v1", "reika_window_preview_v1"], Protocols.Names);
 
     [Fact]
     public void TheShellProtocolNamesTheWindowListsHandles()
@@ -81,9 +85,25 @@ public class GeneratedTests
     [Fact]
     public void VersionTwoMovesWindowsToDesktops()
     {
-        Assert.Equal(2, ReikaShellManagerV1.ProxyType.Interface.Version);
-        Assert.Equal(2, ReikaShellWindowV1.ProxyType.Interface.Version);
         var move = typeof(ReikaShellWindowV1).GetMethod("MoveToDesktop")!;
         Assert.Equal([typeof(uint)], move.GetParameters().Select(p => p.ParameterType));
+    }
+
+    [Fact]
+    public void VersionThreeNamesWindows()
+    {
+        Assert.Equal(3, ReikaShellManagerV1.ProxyType.Interface.Version);
+        Assert.Equal(3, ReikaShellWindowV1.ProxyType.Interface.Version);
+    }
+
+    [Fact]
+    public void PreviewsNameTheirHostAndTheirWindow()
+    {
+        Assert.Equal("reika_window_preview_manager_v1", ReikaWindowPreviewManagerV1.ProxyType.Interface.Name);
+        Assert.Equal("reika_window_preview_v1", Preview.ProxyType.Interface.Name);
+        var get = typeof(ReikaWindowPreviewManagerV1).GetMethod("GetPreview")!;
+        Assert.Contains(get.GetParameters(), p => p.ParameterType == typeof(WlSurface));
+        Assert.Contains(get.GetParameters(), p => p.ParameterType == typeof(string));
+        Assert.Equal(0u, (uint)Preview.ErrorEnum.InvalidSize);
     }
 }

@@ -13,6 +13,8 @@
 //! - `reika_displays_v1`: what display settings need beside
 //!   wlr-output-management (the primary screen, the VRR policy, the bit
 //!   depth, fixed settings, and trials that revert by themselves).
+//! - `reika_window_preview_v1`: live window previews that the compositor
+//!   draws on the shell's surfaces.
 
 #![cfg_attr(docsrs, feature(doc_cfg))]
 
@@ -56,6 +58,24 @@ pub mod client {
 
         wayland_scanner::generate_client_code!("protocols/reika_displays_v1.xml");
     }
+
+    /// `reika_window_preview_v1`.
+    pub mod preview {
+        #![allow(missing_docs, non_upper_case_globals, clippy::all)]
+        // The generated code names these crates through `super`.
+        #[allow(clippy::single_component_path_imports)]
+        use wayland_client;
+        use wayland_client::protocol::*;
+
+        #[doc(hidden)]
+        pub mod __interfaces {
+            use wayland_client::protocol::__interfaces::*;
+            wayland_scanner::generate_interfaces!("protocols/reika_window_preview_v1.xml");
+        }
+        use self::__interfaces::*;
+
+        wayland_scanner::generate_client_code!("protocols/reika_window_preview_v1.xml");
+    }
 }
 
 /// Compositor bindings.
@@ -98,5 +118,23 @@ pub mod server {
         use self::__interfaces::*;
 
         wayland_scanner::generate_server_code!("protocols/reika_displays_v1.xml");
+    }
+
+    /// `reika_window_preview_v1`.
+    pub mod preview {
+        #![allow(missing_docs, non_upper_case_globals, clippy::all)]
+        // The generated code names these crates through `super`.
+        #[allow(clippy::single_component_path_imports)]
+        use wayland_server;
+        use wayland_server::protocol::*;
+
+        #[doc(hidden)]
+        pub mod __interfaces {
+            use wayland_server::protocol::__interfaces::*;
+            wayland_scanner::generate_interfaces!("protocols/reika_window_preview_v1.xml");
+        }
+        use self::__interfaces::*;
+
+        wayland_scanner::generate_server_code!("protocols/reika_window_preview_v1.xml");
     }
 }
