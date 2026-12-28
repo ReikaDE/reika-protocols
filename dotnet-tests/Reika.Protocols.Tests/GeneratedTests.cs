@@ -100,11 +100,20 @@ public class GeneratedTests
     [Fact]
     public void VersionFiveHasTheOverviewAndPlaces()
     {
-        Assert.Equal(5, ReikaShellManagerV1.ProxyType.Interface.Version);
-        Assert.Equal(5, ReikaShellWindowV1.ProxyType.Interface.Version);
         const System.Reflection.BindingFlags events = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
         Assert.NotNull(typeof(ReikaShellManagerV1.Listener).GetMethod("Overview", events));
         Assert.Equal(8, typeof(ReikaShellWindowV1.Listener).GetMethod("Place", events)!.GetParameters().Length);
+    }
+
+    [Fact]
+    public void VersionSixHasTheSnapMenu()
+    {
+        Assert.Equal(6, ReikaShellManagerV1.ProxyType.Interface.Version);
+        Assert.Equal(6, ReikaShellWindowV1.ProxyType.Interface.Version);
+        Assert.NotNull(typeof(ReikaShellManagerV1).GetMethod("GetSnapMenu"));
+        var choose = typeof(ReikaShellSnapMenuV1).GetMethod("Choose")!;
+        Assert.Equal(Enumerable.Repeat(typeof(uint), 5), choose.GetParameters().Select(p => p.ParameterType));
+        Assert.Equal(1u, (uint)ReikaShellSnapMenuV1.SourceEnum.Key);
     }
 
     [Fact]

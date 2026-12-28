@@ -10,7 +10,7 @@
     what the standard protocols do not carry: when the user asks for the
     launcher or the overview, which screen is the primary one, what a
     window list leaves out (attention, the window's desktop, its icon, its
-    place), and what the window switcher shows.
+    place), what the window switcher shows, and the menu of snap layouts.
 
     Window lists and their actions stay with
     wlr-foreign-toplevel-management-unstable-v1; this protocol only adds to
@@ -20,7 +20,7 @@
     Only programs the compositor lets see window lists get this global.
   </description>
 
-  <interface name="reika_shell_manager_v1" version="5">
+  <interface name="reika_shell_manager_v1" version="6">
     <description summary="the shell's global">
       Bound once by the shell. Right after it is bound, primary_output is
       sent with the current primary screen.
@@ -30,8 +30,8 @@
 
       Version 2 adds move_to_desktop to window objects, version 3 their
       identifier, version 4 get_switcher, version 5 the overview event and
-      the place of windows. Window objects have the version of the global
-      they were made from.
+      the place of windows, version 6 get_snap_menu. Window objects have the
+      version of the global they were made from.
     </description>
 
     <request name="destroy" type="destructor">
@@ -67,6 +67,17 @@
       <arg name="id" type="new_id" interface="reika_shell_switcher_v1" summary="the new switcher object"/>
     </request>
 
+    <request name="get_snap_menu" since="6">
+      <description summary="shows the menu of snap layouts from now on">
+        Makes this client the one that shows the menu of snap layouts, until
+        the object is destroyed. The latest object made by any client
+        counts; older ones send nothing while it exists.
+
+        Without one, there is no such menu.
+      </description>
+      <arg name="id" type="new_id" interface="reika_shell_snap_menu_v1" summary="the new menu object"/>
+    </request>
+
     <event name="launcher">
       <description summary="the user asked for the launcher">
         Sent when the user asks for the launcher (a tap of Meta, by
@@ -97,7 +108,7 @@
     </event>
   </interface>
 
-  <interface name="reika_shell_window_v1" version="5">
+  <interface name="reika_shell_window_v1" version="6">
     <description summary="one window's extras">
       What the window list leaves out for one window. Every event is sent
       once when the object is made, then each time it changes, before the
@@ -177,7 +188,7 @@
     </event>
   </interface>
 
-  <interface name="reika_shell_switcher_v1" version="5">
+  <interface name="reika_shell_switcher_v1" version="6">
     <description summary="what the window switcher shows">
       The compositor has the keys, the order of the windows, and the one
       that is selected; it switches when the keys are let go, whether or
@@ -244,6 +255,95 @@
     <event name="hide">
       <description summary="the switcher is over">
         Whether a window was chosen or it was canceled.
+      </description>
+      <arg name="serial" type="uint" summary="the show event's serial"/>
+    </event>
+  </interface>
+
+  <interface name="reika_shell_snap_menu_v1" version="6">
+    <description summary="the menu of snap layouts">
+      Resting the pointer on a window's maximize button opens a menu of
+      layouts, and so does a key, for the active window. A click on a zone of
+      a layout puts the window there. The compositor opens and closes the
+      menu, and places the window; this client shows it.
+
+      The menu is a surface on the overlay layer, close to the rectangle of
+      the show event. The compositor closes the menu when the pointer has
+      been neither on the button nor on an overlay surface of this client's
+      program for a moment, and at a press elsewhere. When it was opened by a
+      key, only a press closes it.
+    </description>
+
+    <enum name="error">
+      <description summary="mistakes in requests"/>
+      <entry name="invalid_zone" value="0" summary="a zone that is empty or not within the usable area"/>
+    </enum>
+
+    <enum name="source">
+      <description summary="what opened the menu">
+        Only a menu that a key opened may ask for the keyboard. Otherwise
+        the window that has it keeps it.
+      </description>
+      <entry name="pointer" value="0" summary="the pointer on the maximize button"/>
+      <entry name="key" value="1" summary="a key"/>
+    </enum>
+
+    <request name="destroy" type="destructor">
+      <description summary="does not show the menu anymore">
+        A menu that is open is over, without a hide event.
+      </description>
+    </request>
+
+    <request name="choose">
+      <description summary="puts the window into a zone">
+        The user chose a zone: the window is activated and goes there, with
+        the user's gaps around it, and the menu is over; hide follows. The
+        whole area maximizes the window. Ignored when the menu that the
+        serial names is over.
+
+        The zone is a part of the screen's usable area, by its edges, in
+        units of 1/25200 of the area's width and height. Halves to tenths
+        are whole numbers of it. Zones that meet must have the same number
+        for the edge between them.
+      </description>
+      <arg name="serial" type="uint" summary="the show event's serial"/>
+      <arg name="left" type="uint" summary="the left edge, from the area's left edge"/>
+      <arg name="top" type="uint" summary="the top edge, from the area's top edge"/>
+      <arg name="right" type="uint" summary="the right edge, from the area's left edge"/>
+      <arg name="bottom" type="uint" summary="the bottom edge, from the area's top edge"/>
+    </request>
+
+    <request name="cancel">
+      <description summary="closes the menu">
+        The window stays as it is; hide follows. Ignored when the menu that
+        the serial names is over.
+      </description>
+      <arg name="serial" type="uint" summary="the show event's serial"/>
+    </request>
+
+    <event name="show">
+      <description summary="the menu is open">
+        Sent once for each menu. When one is open already, hide is sent for
+        it first.
+
+        The rectangle is the maximize button's, in the screen's logical
+        coordinates; for a window without the compositor's title bar, it is
+        about where that button would be. It may be partly outside of the
+        screen. When the window moves, the menu closes.
+      </description>
+      <arg name="serial" type="uint" summary="names this menu in requests"/>
+      <arg name="source" type="uint" enum="source" summary="what opened it"/>
+      <arg name="identifier" type="string" summary="the window's identifier, as in reika_shell_window_v1.identifier"/>
+      <arg name="output" type="string" summary="the wl_output name of the screen to show it on"/>
+      <arg name="x" type="int" summary="the button's left edge, from the screen's left edge"/>
+      <arg name="y" type="int" summary="the button's top edge, from the screen's top edge"/>
+      <arg name="width" type="int" summary="the button's width"/>
+      <arg name="height" type="int" summary="the button's height"/>
+    </event>
+
+    <event name="hide">
+      <description summary="the menu is over">
+        Whether a zone was chosen or not.
       </description>
       <arg name="serial" type="uint" summary="the show event's serial"/>
     </event>
