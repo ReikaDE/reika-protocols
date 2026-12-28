@@ -90,10 +90,13 @@ public class GeneratedTests
     }
 
     [Fact]
-    public void VersionThreeNamesWindows()
+    public void VersionFourHasTheSwitcher()
     {
-        Assert.Equal(3, ReikaShellManagerV1.ProxyType.Interface.Version);
-        Assert.Equal(3, ReikaShellWindowV1.ProxyType.Interface.Version);
+        Assert.Equal(4, ReikaShellManagerV1.ProxyType.Interface.Version);
+        Assert.Equal(4, ReikaShellWindowV1.ProxyType.Interface.Version);
+        Assert.NotNull(typeof(ReikaShellManagerV1).GetMethod("GetSwitcher"));
+        var select = typeof(ReikaShellSwitcherV1).GetMethod("Select")!;
+        Assert.Equal([typeof(uint), typeof(string)], select.GetParameters().Select(p => p.ParameterType));
     }
 
     [Fact]

@@ -8,8 +8,9 @@
   <description summary="what Reika's shell needs from the compositor">
     The compositor and the desktop shell (panels, launcher, desktop) share
     what the standard protocols do not carry: when the user asks for the
-    launcher, which screen is the primary one, and what a window list
-    leaves out (attention, the window's desktop, its icon).
+    launcher, which screen is the primary one, what a window list leaves
+    out (attention, the window's desktop, its icon), and what the window
+    switcher shows.
 
     Window lists and their actions stay with
     wlr-foreign-toplevel-management-unstable-v1; this protocol only adds to
@@ -19,7 +20,7 @@
     Only programs the compositor lets see window lists get this global.
   </description>
 
-  <interface name="reika_shell_manager_v1" version="3">
+  <interface name="reika_shell_manager_v1" version="4">
     <description summary="the shell's global">
       Bound once by the shell. Right after it is bound, primary_output is
       sent with the current primary screen.
@@ -28,8 +29,8 @@
       the compositor does not choose a shell.
 
       Version 2 adds move_to_desktop to window objects, version 3 their
-      identifier. Window objects have the version of the global they were
-      made from.
+      identifier, version 4 get_switcher. Window objects have the version of
+      the global they were made from.
     </description>
 
     <request name="destroy" type="destructor">
@@ -53,6 +54,18 @@
       <arg name="handle" type="object" interface="zwlr_foreign_toplevel_handle_v1" summary="the window list's handle"/>
     </request>
 
+    <request name="get_switcher" since="4">
+      <description summary="shows the window switcher from now on">
+        Makes this client the one that shows the window switcher (Alt+Tab,
+        by default), until the object is destroyed. The latest object made
+        by any client counts; older ones send nothing while it exists.
+
+        Without one, the compositor raises and focuses each window as the
+        switcher passes it.
+      </description>
+      <arg name="id" type="new_id" interface="reika_shell_switcher_v1" summary="the new switcher object"/>
+    </request>
+
     <event name="launcher">
       <description summary="the user asked for the launcher">
         Sent when the user asks for the launcher (a tap of Meta, by
@@ -73,7 +86,7 @@
     </event>
   </interface>
 
-  <interface name="reika_shell_window_v1" version="3">
+  <interface name="reika_shell_window_v1" version="4">
     <description summary="one window's extras">
       What the window list leaves out for one window. Every event is sent
       once when the object is made, then each time it changes, before the
@@ -130,6 +143,78 @@
         reika_window_preview_manager_v1.get_preview takes it.
       </description>
       <arg name="identifier" type="string" summary="the identifier"/>
+    </event>
+  </interface>
+
+  <interface name="reika_shell_switcher_v1" version="4">
+    <description summary="what the window switcher shows">
+      The compositor has the keys, the order of the windows, and the one
+      that is selected; it switches when the keys are let go, whether or
+      not this client keeps up. This client only shows it.
+
+      A switch that is over quickly is never told of. Otherwise the whole
+      state is sent, as window events and a show event, when the switcher
+      opens and again after every change, and hide when it is over.
+
+      The surface that shows it must not ask for the keyboard.
+    </description>
+
+    <request name="destroy" type="destructor">
+      <description summary="does not show the switcher anymore">
+        A switch going on goes on without being shown.
+      </description>
+    </request>
+
+    <request name="select">
+      <description summary="selects a window">
+        The user pointed at a window: it is selected, as if with the keys,
+        and a new state follows. Ignored when the switcher that the serial
+        names is over, and for a window that is not in it.
+      </description>
+      <arg name="serial" type="uint" summary="the show event's serial"/>
+      <arg name="identifier" type="string" summary="the window's identifier"/>
+    </request>
+
+    <request name="choose">
+      <description summary="switches to a window">
+        The user clicked a window: it is activated, and the switcher is
+        over; hide follows. Ignored as select is.
+      </description>
+      <arg name="serial" type="uint" summary="the show event's serial"/>
+      <arg name="identifier" type="string" summary="the window's identifier"/>
+    </request>
+
+    <request name="cancel">
+      <description summary="ends the switcher without switching">
+        The window that had the keyboard before gets it back; hide follows.
+        Ignored when the switcher that the serial names is over.
+      </description>
+      <arg name="serial" type="uint" summary="the show event's serial"/>
+    </request>
+
+    <event name="window">
+      <description summary="a window of the next state">
+        Sent for every window, most recently used first, before show. A
+        window that is not in the window list yet is left out.
+      </description>
+      <arg name="identifier" type="string" summary="the window's identifier, as in reika_shell_window_v1.identifier"/>
+    </event>
+
+    <event name="show">
+      <description summary="the switcher is open, with these windows">
+        Shows the window events sent since the last show, and only those.
+        The serial is the same until the switcher is over.
+      </description>
+      <arg name="serial" type="uint" summary="names this switcher in requests"/>
+      <arg name="output" type="string" summary="the wl_output name of the screen to show it on; it stays the same while the serial does"/>
+      <arg name="selected" type="string" summary="the selected window's identifier; empty when it is left out"/>
+    </event>
+
+    <event name="hide">
+      <description summary="the switcher is over">
+        Whether a window was chosen or it was canceled.
+      </description>
+      <arg name="serial" type="uint" summary="the show event's serial"/>
     </event>
   </interface>
 </protocol>
