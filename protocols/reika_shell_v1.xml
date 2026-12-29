@@ -8,7 +8,7 @@
   <description summary="what Reika's shell needs from the compositor">
     The compositor and the desktop shell (panels, launcher, desktop) share
     what the standard protocols do not carry: when the user asks for the
-    launcher or the overview, which screen is the primary one, what a
+    launcher, the overview, or the clipboard's history, which screen is the primary one, what a
     window list leaves out (attention, the window's desktop, its icon, its
     place), what the window switcher shows, and the menu of snap layouts.
 
@@ -20,7 +20,7 @@
     Only programs the compositor lets see window lists get this global.
   </description>
 
-  <interface name="reika_shell_manager_v1" version="6">
+  <interface name="reika_shell_manager_v1" version="7">
     <description summary="the shell's global">
       Bound once by the shell. Right after it is bound, primary_output is
       sent with the current primary screen.
@@ -30,7 +30,8 @@
 
       Version 2 adds move_to_desktop to window objects, version 3 their
       identifier, version 4 get_switcher, version 5 the overview event and
-      the place of windows, version 6 get_snap_menu. Window objects have the
+      the place of windows, version 6 get_snap_menu, version 7 the
+      clipboard event. Window objects have the
       version of the global they were made from.
     </description>
 
@@ -106,9 +107,23 @@
       </description>
       <arg name="output" type="string" summary="the screen's wl_output name, such as DP-1"/>
     </event>
+
+    <event name="clipboard" since="7">
+      <description summary="the user asked for the clipboard's history">
+        Sent when the user asks for what was copied lately (Meta+V, by
+        default), whether or not it is shown: the shell shows it on that
+        screen, or closes it if it is shown. The screen is the one with the
+        pointer.
+
+        The clipboard itself is not part of this protocol: the shell reads
+        and sets it with ext-data-control-v1, which needs a permission of
+        its own.
+      </description>
+      <arg name="output" type="string" summary="the screen's wl_output name, such as DP-1"/>
+    </event>
   </interface>
 
-  <interface name="reika_shell_window_v1" version="6">
+  <interface name="reika_shell_window_v1" version="7">
     <description summary="one window's extras">
       What the window list leaves out for one window. Every event is sent
       once when the object is made, then each time it changes, before the
@@ -188,7 +203,7 @@
     </event>
   </interface>
 
-  <interface name="reika_shell_switcher_v1" version="6">
+  <interface name="reika_shell_switcher_v1" version="7">
     <description summary="what the window switcher shows">
       The compositor has the keys, the order of the windows, and the one
       that is selected; it switches when the keys are let go, whether or
@@ -260,7 +275,7 @@
     </event>
   </interface>
 
-  <interface name="reika_shell_snap_menu_v1" version="6">
+  <interface name="reika_shell_snap_menu_v1" version="7">
     <description summary="the menu of snap layouts">
       Resting the pointer on a window's maximize button opens a menu of
       layouts, and so does a key, for the active window. A click on a zone of

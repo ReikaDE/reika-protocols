@@ -108,12 +108,19 @@ public class GeneratedTests
     [Fact]
     public void VersionSixHasTheSnapMenu()
     {
-        Assert.Equal(6, ReikaShellManagerV1.ProxyType.Interface.Version);
-        Assert.Equal(6, ReikaShellWindowV1.ProxyType.Interface.Version);
         Assert.NotNull(typeof(ReikaShellManagerV1).GetMethod("GetSnapMenu"));
         var choose = typeof(ReikaShellSnapMenuV1).GetMethod("Choose")!;
         Assert.Equal(Enumerable.Repeat(typeof(uint), 5), choose.GetParameters().Select(p => p.ParameterType));
         Assert.Equal(1u, (uint)ReikaShellSnapMenuV1.SourceEnum.Key);
+    }
+
+    [Fact]
+    public void VersionSevenAsksForTheClipboardsHistory()
+    {
+        Assert.Equal(7, ReikaShellManagerV1.ProxyType.Interface.Version);
+        Assert.Equal(7, ReikaShellWindowV1.ProxyType.Interface.Version);
+        var events = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public;
+        Assert.NotNull(typeof(ReikaShellManagerV1.Listener).GetMethod("Clipboard", events));
     }
 
     [Fact]
